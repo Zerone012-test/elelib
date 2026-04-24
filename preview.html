@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>elelib - App UI Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #FAFAF8;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(212,165,116,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(212,165,116,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(44,44,46,0.02) 0%, transparent 50%);
+  min-height: 100vh;
+  color: #1C1C1E;
+}
+
+/* ===== Design Tokens ===== */
+:root {
+  --primary: #2C2C2E;
+  --accent: #D4A574;
+  --accentLight: #F5EDE4;
+  --bg: #FAFAF8;
+  --card: #FFFFFF;
+  --textPrimary: #1C1C1E;
+  --textSecondary: #8E8E93;
+  --textTertiary: #C7C7CC;
+  --border: #E5E5EA;
+  --borderLight: #F2F2F7;
+  --success: #30D158;
+  --warning: #FF9F0A;
+  --danger: #FF453A;
+  --bilibili: #FB7299;
+  --douban: #00B51D;
+  --font-brand: 'DM Serif Display', serif;
+  --font-body: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --radius-card: 12px;
+  --radius-btn: 12px;
+  --radius-tab: 10px;
+  --radius-chip: 16px;
+  --radius-input: 10px;
+}
+
+/* ===== Page Header ===== */
+.page-header {
+  text-align: center;
+  padding: 60px 24px 48px;
+}
+.page-header .brand {
+  font-family: var(--font-brand);
+  font-size: 42px;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+.page-header .subtitle {
+  font-size: 15px;
+  color: var(--textSecondary);
+  margin-top: 8px;
+  font-weight: 400;
+}
+
+/* ===== Grid Layout ===== */
+.mockup-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 40px 60px;
+}
+@media (max-width: 1200px) {
+  .mockup-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; padding: 0 24px 48px; }
+}
+@media (max-width: 600px) {
+  .mockup-grid { grid-template-columns: 1fr; gap: 24px; padding: 0 16px 40px; }
+}
+
+/* ===== iPhone Mockup ===== */
+.mockup-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.mockup-item:hover {
+  transform: scale(1.02);
+}
+.mockup-item:hover .iphone-frame {
+  box-shadow: 0 20px 60px rgba(44,44,46,0.15), 0 8px 24px rgba(44,44,46,0.1);
+}
+.mockup-label {
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--textSecondary);
+  letter-spacing: 0.5px;
+}
+.iphone-frame {
+  width: 100%;
+  max-width: 375px;
+  height: 812px;
+  background: var(--primary);
+  border-radius: 40px;
+  padding: 12px;
+  position: relative;
+  box-shadow: 0 12px 40px rgba(44,44,46,0.12), 0 4px 12px rgba(44,44,46,0.08);
+  transition: box-shadow 0.3s ease;
+  overflow: hidden;
+}
+.iphone-screen {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  border-radius: 30px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* Notch */
+.iphone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 28px;
+  background: var(--primary);
+  border-radius: 0 0 18px 18px;
+  z-index: 20;
+}
+.iphone-notch::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 6px;
+  background: #3A3A3C;
+  border-radius: 3px;
+}
+/* Status bar */
+.status-bar {
+  height: 44px;
+  padding: 0 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--textPrimary);
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+.status-bar .time { font-size: 14px; font-weight: 600; }
+.status-bar .icons { display: flex; gap: 4px; align-items: center; }
+.status-bar .icons svg { width: 14px; height: 14px; }
+
+/* ===== Screen Content ===== */
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 16px 16px;
+}
+.screen-content::-webkit-scrollbar { display: none; }
+
+/* ===== Bottom Tab Bar ===== */
+.tab-bar {
+  height: 64px;
+  background: var(--card);
+  border-top: 1px solid var(--borderLight);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px;
+  flex-shrink: 0;
+  position: relative;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--textTertiary);
+}
+.tab-item.active { color: var(--accent); }
+.tab-item svg { width: 22px; height: 22px; }
+.tab-add {
+  width: 48px;
+  height: 48px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -20px;
+  box-shadow: 0 4px 12px rgba(212,165,116,0.3);
+}
+.tab-add svg { width: 24px; height: 24px; color: #fff; }
+
+/* ===== Common Components ===== */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0 12px;
+}
+.section-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--textPrimary);
+}
+.section-header .see-all {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 400;
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.btn-primary {
+  background: var(--accent);
+  border-radius: var(--radius-btn);
+  padding: 14px 16px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--borderLight);
+  color: var(--textSecondary);
+  white-space: nowrap;
+}
+.chip.active {
+  background: var(--accent);
+  color: #fff;
+}
+.chip-tag {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--accentLight);
+  color: var(--accent);
+}
+.switch-track {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--border);
+  position: relative;
+  flex-shrink: 0;
+}
+.switch-track.on { background: var(--accent); }
+.switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.switch-track.on .switch-thumb { left: 20px; }
+.input-field {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  padding: 12px;
+  font-size: 15px;
+  color: var(--textPrimary);
+  width: 100%;
+}
+.input-field::placeholder { color: var(--textTertiary); }
+.tab-switcher {
+  display: flex;
+  background: var(--borderLight);
+  border-radius: var(--radius-tab);
+  padding: 3px;
+}
+.tab-switcher-item {
+  flex: 1;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--textSecondary);
+}
+.tab-switcher-item.active {
+  background: var(--primary);
+  color: #fff;
+}
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  margin-bottom: 8px;
+}
+.nav-bar .back { display: flex; align-items: center; gap: 4px; }
+.nav-bar .back svg { width: 20px; height: 20px; color: var(--textPrimary); }
+.nav-bar h3 { font-size: 18px; font-weight: 600; }
+.nav-bar .menu svg { width: 20px; height: 20px; color: var(--textPrimary); }
+
+/* ===== Footer ===== */
+.page-footer {
+  text-align: center;
+  padding: 32px 24px 48px;
+  border-top: 1px solid var(--borderLight);
+  max-width: 800px;
+  margin: 0 auto;
+}
+.page-footer .tech-tags {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.page-footer .tech-tag {
+  padding: 6px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--textSecondary);
+  font-weight: 500;
+}
+
+/* ===== Specific Screen Styles ===== */
+
+/* Learning Card (horizontal scroll) */
+.learning-cards-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.learning-cards-row::-webkit-scrollbar { display: none; }
+.learning-card {
+  min-width: 160px;
+  max-width: 160px;
+  background: var(--card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  padding: 14px;
+  flex-shrink: 0;
+}
+.learning-card .platform-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.learning-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--textPrimary);
+  line-height: 1.3;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.learning-card .lc-chip {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--accentLight);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Content Card */
+.content-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  padding: 14px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.content-card h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--textPrimary);
+  line-height: 1.4;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.content-card .summary {
+  font-size: 13px;
+  color: var(--textSecondary);
+  line-height: 1.4;
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.content-card .card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.content-card .card-footer .left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--textTertiary);
+}
+.content-card .card-footer .platform-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.content-card .card-footer .right {
+  font-size: 11px;
+  color: var(--textTertiary);
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge-unread { background: var(--borderLight); color: var(--textSecondary); }
+.badge-learning { background: var(--accentLight); color: var(--accent); }
+
+/* Profile */
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 20px;
+}
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-brand);
+  font-size: 30px;
+  color: #fff;
+  margin-bottom: 12px;
+}
+.profile-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.profile-bio { font-size: 13px; color: var(--textSecondary); }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.stat-card .stat-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--textPrimary);
+}
+.stat-card .stat-label {
+  font-size: 11px;
+  color: var(--textSecondary);
+  margin-top: 2px;
+}
+.weekly-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.weekly-panel h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.weekly-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.weekly-stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.weekly-stat .ws-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.weekly-stat .ws-info .ws-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--textPrimary);
+}
+.weekly-stat .ws-info .ws-label {
+  font-size: 11px;
+  color: var(--textSecondary);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--borderLight);
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item .mi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.menu-item .mi-content { flex: 1; }
+.menu-item .mi-title { font-size: 15px; font-weight: 500; color: var(--textPrimary); }
+.menu-item .mi-desc { font-size: 12px; color: var(--textSecondary); margin-top: 1px; }
+.menu-item .mi-arrow { color: var(--textTertiary); font-size: 14px; }
+
+/* Notification settings */
+.radio-option {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--borderLight);
+  gap: 12px;
+}
+.radio-option:last-child { border-bottom: none; }
+.radio-option.selected { background: var(--accentLight); }
+.radio-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.radio-circle.selected {
+  border-color: var(--accent);
+}
+.radio-circle.selected::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.radio-label { font-size: 15px; color: var(--textPrimary); }
+.radio-desc { font-size: 12px; color: var(--textSecondary); }
+
+/* Auth */
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.auth-tab {
+  flex: 1;
+  text-align: center;
+  padding: 12px 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--textSecondary);
+  border-bottom: 2px solid transparent;
+}
+.auth-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Timeline */
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  position: relative;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 28px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-item:last-child::before { display: none; }
+.timeline-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--borderLight);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.timeline-content .tl-title { font-size: 13px; font-weight: 500; color: var(--textPrimary); }
+.timeline-content .tl-time { font-size: 11px; color: var(--textTertiary); }
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-chip);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--borderLight);
+  color: var(--textSecondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.filter-chip.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Red dot */
+.red-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--danger);
+  border-radius: 50%;
+  position: absolute;
+  top: -2px;
+  right: -2px;
+}
+
+/* Platform colors */
+.platform-bilibili { background: var(--bilibili); }
+.platform-douban { background: var(--douban); }
+.platform-wechat { background: #07C160; }
+.platform-zhihu { background: #0066FF; }
+.platform-other { background: var(--textSecondary); }
+
+/* Action buttons row */
+.action-row {
+  display: flex;
+  gap: 8px;
+}
+.action-btn {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  color: var(--textPrimary);
+  background: var(--card);
+}
+.action-btn.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Scrollable screen content - hide scrollbar */
+.screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.screen-scroll::-webkit-scrollbar { display: none; }
+
+/* Inner padding for scroll content */
+.scroll-inner {
+  padding: 0 16px 16px;
+}
+
+/* Detail link area */
+.link-area {
+  background: #F5F5F5;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--textSecondary);
+  margin-bottom: 12px;
+}
+.link-area .link-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Chip group */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Setting row */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--borderLight);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 15px; color: var(--textPrimary); }
+.setting-value { font-size: 15px; color: var(--textSecondary); }
+</style>
+</head>
+<body>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="brand">elelib</div>
+  <div class="subtitle">智能学习内容管理助手</div>
+</div>
+
+<!-- Mockup Grid -->
+<div class="mockup-grid">
+
+<!-- ==================== 1. HomeScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner">
+          <!-- Top bar -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <span style="font-family:var(--font-brand);font-size:26px;color:var(--primary);">elelib</span>
+            <div style="display:flex;gap:16px;align-items:center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <div style="position:relative;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                <div class="red-dot"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Learning Section -->
+          <div class="section-header">
+            <h3>学习中</h3>
+            <span class="see-all">查看全部</span>
+          </div>
+          <div class="learning-cards-row">
+            <div class="learning-card">
+              <div class="platform-icon platform-bilibili">B</div>
+              <h4>Transformer架构深入解析</h4>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <span class="lc-chip">AI</span>
+                <span class="lc-chip">深度学习</span>
+              </div>
+            </div>
+            <div class="learning-card">
+              <div class="platform-icon platform-zhihu">知</div>
+              <h4>如何系统学习机器学习</h4>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <span class="lc-chip">ML</span>
+                <span class="lc-chip">入门</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Section -->
+          <div class="section-header">
+            <h3>最近添加</h3>
+            <span class="see-all">查看全部</span>
+          </div>
+          <div class="content-card">
+            <h4>深入理解Transformer架构：从注意力机制到GPT</h4>
+            <div class="summary">本文详细介绍了Transformer模型的核心组件，包括自注意力机制、位置编码等关键概念...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">AI</span>
+              <span class="chip-tag">深度学习</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:var(--bilibili)"></span>
+                <span>B站</span>
+              </div>
+              <div class="right">2小时前</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h4>Python数据分析实战指南</h4>
+            <div class="summary">从Pandas到可视化，全面掌握Python数据分析的核心技能和最佳实践...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">Python</span>
+              <span class="chip-tag">数据分析</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:var(--douban)"></span>
+                <span>豆瓣</span>
+              </div>
+              <div class="right">5小时前</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h4>分布式系统设计原则</h4>
+            <div class="summary">探讨CAP定理、一致性协议以及现代分布式系统的架构设计模式...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">架构</span>
+              <span class="chip-tag">分布式</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:#07C160"></span>
+                <span>微信</span>
+              </div>
+              <div class="right">昨天</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>搜索</span>
+        </div>
+        <div class="tab-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>学习</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>我的</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">首页 HomeScreen</div>
+</div>
+
+<!-- ==================== 2. SearchScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner">
+          <!-- Search bar -->
+          <div style="display:flex;align-items:center;gap:10px;background:var(--borderLight);border-radius:12px;padding:10px 14px;margin-bottom:16px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <span style="color:var(--textTertiary);font-size:15px;">搜索标题、标签、主题...</span>
+          </div>
+
+          <!-- Search History -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="font-size:15px;font-weight:600;">搜索历史</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="chip">Transformer</span>
+              <span class="chip">Python</span>
+              <span class="chip">机器学习</span>
+              <span class="chip">React</span>
+            </div>
+          </div>
+
+          <!-- Filter 1 -->
+          <div style="margin-bottom:10px;">
+            <span style="font-size:13px;color:var(--textSecondary);margin-bottom:6px;display:block;">是否需要学习</span>
+            <div class="filter-bar">
+              <span class="filter-chip active">不限</span>
+              <span class="filter-chip">需要学习</span>
+              <span class="filter-chip">不需要</span>
+            </div>
+          </div>
+
+          <!-- Filter 2 -->
+          <div style="margin-bottom:10px;">
+            <span style="font-size:13px;color:var(--textSecondary);margin-bottom:6px;display:block;">学习状态</span>
+            <div class="filter-bar">
+              <span class="filter-chip active">全部</span>
+              <span class="filter-chip">未读</span>
+              <span class="filter-chip">学习中</span>
+              <span class="filter-chip">已完成</span>
+              <span class="filter-chip">已归档</span>
+            </div>
+          </div>
+
+          <!-- Filter 3 -->
+          <div style="margin-bottom:12px;">
+            <span style="font-size:13px;color:var(--textSecondary);margin-bottom:6px;display:block;">内容来源</span>
+            <div class="filter-bar">
+              <span class="filter-chip active">全部</span>
+              <span class="filter-chip">B站</span>
+              <span class="filter-chip">豆瓣</span>
+              <span class="filter-chip">微信</span>
+              <span class="filter-chip">知乎</span>
+              <span class="filter-chip">其他</span>
+            </div>
+          </div>
+
+          <!-- Count -->
+          <div style="font-size:13px;color:var(--textSecondary);margin-bottom:12px;">共 8 条内容</div>
+
+          <!-- Results -->
+          <div class="content-card">
+            <h4>深入理解Transformer架构：从注意力机制到GPT</h4>
+            <div class="summary">本文详细介绍了Transformer模型的核心组件...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">AI</span>
+              <span class="chip-tag">深度学习</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:var(--bilibili)"></span>
+                <span>B站</span>
+              </div>
+              <div class="right">2小时前</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h4>Python数据分析实战指南</h4>
+            <div class="summary">从Pandas到可视化，全面掌握Python数据分析...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">Python</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:var(--douban)"></span>
+                <span>豆瓣</span>
+              </div>
+              <div class="right">5小时前</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h4>分布式系统设计原则</h4>
+            <div class="summary">探讨CAP定理、一致性协议以及现代分布式系统...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">架构</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:#07C160"></span>
+                <span>微信</span>
+              </div>
+              <div class="right">昨天</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span>搜索</span>
+        </div>
+        <div class="tab-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>学习</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>我的</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">搜索 SearchScreen</div>
+</div>
+
+<!-- ==================== 3. AddContentScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner">
+          <!-- Nav bar -->
+          <div class="nav-bar">
+            <div class="back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <h3>添加内容</h3>
+            <div style="width:20px;"></div>
+          </div>
+
+          <!-- Tab switcher -->
+          <div class="tab-switcher" style="margin-bottom:16px;">
+            <div class="tab-switcher-item active">链接输入</div>
+            <div class="tab-switcher-item">文本输入</div>
+          </div>
+
+          <!-- Link input -->
+          <div style="position:relative;margin-bottom:12px;">
+            <input class="input-field" placeholder="粘贴链接地址..." style="padding-right:40px;" readonly>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </div>
+
+          <!-- Platform recognition -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--accentLight);border-radius:10px;margin-bottom:16px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4A574" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span style="font-size:14px;color:var(--accent);font-weight:500;">已识别为 B站 内容</span>
+          </div>
+
+          <!-- AI Parse button -->
+          <button class="btn-primary" style="margin-bottom:16px;">AI 智能解析</button>
+
+          <!-- Parse result card -->
+          <div class="card" style="border:1px solid var(--accent);border-left-width:3px;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span style="font-size:15px;font-weight:600;color:var(--textPrimary);">解析结果</span>
+            </div>
+
+            <!-- Title input -->
+            <div style="margin-bottom:12px;">
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">标题</label>
+              <div class="input-field" style="font-size:14px;color:var(--textPrimary);">深入理解Transformer架构：从注意力机制到GPT</div>
+            </div>
+
+            <!-- Summary input -->
+            <div style="margin-bottom:12px;">
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">摘要</label>
+              <div class="input-field" style="font-size:13px;color:var(--textSecondary);min-height:60px;line-height:1.5;">本文详细介绍了Transformer模型的核心组件，包括自注意力机制、位置编码等关键概念，并延伸到GPT系列模型的发展历程。</div>
+            </div>
+
+            <!-- Topic chips -->
+            <div style="margin-bottom:12px;">
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">主题词</label>
+              <div class="chip-group">
+                <span class="chip-tag">人工智能</span>
+                <span class="chip-tag">自然语言处理</span>
+                <span class="chip-tag">深度学习</span>
+              </div>
+            </div>
+
+            <!-- Tag chips -->
+            <div style="margin-bottom:12px;">
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">标签</label>
+              <div class="chip-group">
+                <span class="chip-tag">AI</span>
+                <span class="chip-tag">Transformer</span>
+                <span class="chip-tag">NLP</span>
+              </div>
+            </div>
+
+            <!-- Content type -->
+            <div style="margin-bottom:12px;">
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">内容类型</label>
+              <div class="filter-bar">
+                <span class="filter-chip active">视频</span>
+                <span class="filter-chip">文章</span>
+                <span class="filter-chip">书籍</span>
+                <span class="filter-chip">课程</span>
+                <span class="filter-chip">其他</span>
+              </div>
+            </div>
+
+            <!-- Semantic category -->
+            <div style="margin-bottom:14px;">
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">语义分类</label>
+              <div class="filter-bar">
+                <span class="filter-chip active">技术</span>
+                <span class="filter-chip">设计</span>
+                <span class="filter-chip">产品</span>
+                <span class="filter-chip">商业</span>
+                <span class="filter-chip">人文</span>
+              </div>
+            </div>
+
+            <!-- Switches -->
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--borderLight);">
+              <span style="font-size:15px;">需要学习</span>
+              <div class="switch-track on"><div class="switch-thumb"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--borderLight);">
+              <span style="font-size:15px;">学习提醒</span>
+              <div class="switch-track on"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <!-- Save button -->
+          <button class="btn-primary" style="margin-top:8px;">保存内容</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">添加内容 AddContentScreen</div>
+</div>
+
+<!-- ==================== 4. LearningScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner">
+          <!-- Title -->
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:16px;">
+            <span style="font-family:var(--font-brand);font-size:26px;color:var(--primary);">学习</span>
+            <span style="font-size:13px;color:var(--textTertiary);">共 3 项</span>
+          </div>
+
+          <!-- Tab bar -->
+          <div class="tab-switcher" style="margin-bottom:16px;">
+            <div class="tab-switcher-item active">待学习</div>
+            <div class="tab-switcher-item">学习中</div>
+            <div class="tab-switcher-item">已完成</div>
+          </div>
+
+          <!-- Content cards -->
+          <div class="content-card">
+            <div style="position:absolute;top:12px;right:12px;">
+              <span class="badge badge-unread">未读</span>
+            </div>
+            <h4>深入理解Transformer架构：从注意力机制到GPT</h4>
+            <div class="summary">本文详细介绍了Transformer模型的核心组件，包括自注意力机制、位置编码等关键概念...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">AI</span>
+              <span class="chip-tag">深度学习</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:var(--bilibili)"></span>
+                <span>B站</span>
+              </div>
+              <div class="right">2小时前</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h4>Python数据分析实战指南</h4>
+            <div class="summary">从Pandas到可视化，全面掌握Python数据分析的核心技能和最佳实践...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">Python</span>
+              <span class="chip-tag">数据分析</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:var(--douban)"></span>
+                <span>豆瓣</span>
+              </div>
+              <div class="right">5小时前</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h4>分布式系统设计原则</h4>
+            <div class="summary">探讨CAP定理、一致性协议以及现代分布式系统的架构设计模式...</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;">
+              <span class="chip-tag">架构</span>
+              <span class="chip-tag">分布式</span>
+            </div>
+            <div class="card-footer">
+              <div class="left">
+                <span class="platform-dot" style="background:#07C160"></span>
+                <span>微信</span>
+              </div>
+              <div class="right">昨天</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>搜索</span>
+        </div>
+        <div class="tab-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>学习</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>我的</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">学习 LearningScreen</div>
+</div>
+
+<!-- ==================== 5. ProfileScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner">
+          <!-- Profile header -->
+          <div class="profile-header">
+            <div class="profile-avatar">E</div>
+            <div class="profile-name">Elelib用户</div>
+            <div class="profile-bio">热爱学习，持续成长</div>
+          </div>
+
+          <!-- Stats -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-num">12</div>
+              <div class="stat-label">总内容</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">3</div>
+              <div class="stat-label">学习中</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">5</div>
+              <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">4</div>
+              <div class="stat-label">已归档</div>
+            </div>
+          </div>
+
+          <!-- Weekly panel -->
+          <div class="weekly-panel">
+            <h4>本周学习</h4>
+            <div class="weekly-stats">
+              <div class="weekly-stat">
+                <div class="ws-icon" style="background:#FFF3E0;">📝</div>
+                <div class="ws-info">
+                  <div class="ws-val">8</div>
+                  <div class="ws-label">新增内容</div>
+                </div>
+              </div>
+              <div class="weekly-stat">
+                <div class="ws-icon" style="background:#E8F5E9;">✅</div>
+                <div class="ws-info">
+                  <div class="ws-val">3</div>
+                  <div class="ws-label">完成学习</div>
+                </div>
+              </div>
+              <div class="weekly-stat">
+                <div class="ws-icon" style="background:#E3F2FD;">⏱</div>
+                <div class="ws-info">
+                  <div class="ws-val">120</div>
+                  <div class="ws-label">学习分钟</div>
+                </div>
+              </div>
+              <div class="weekly-stat">
+                <div class="ws-icon" style="background:#FCE4EC;">🔥</div>
+                <div class="ws-info">
+                  <div class="ws-val">7</div>
+                  <div class="ws-label">连续天数</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Menu -->
+          <div class="card" style="padding:4px 16px;">
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#E3F2FD;">📊</div>
+              <div class="mi-content">
+                <div class="mi-title">学习记录</div>
+                <div class="mi-desc">查看你的学习历史</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#FFF3E0;">⭐</div>
+              <div class="mi-content">
+                <div class="mi-title">收藏夹</div>
+                <div class="mi-desc">管理收藏的内容</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#F3E5F5;">🏷</div>
+              <div class="mi-content">
+                <div class="mi-title">标签管理</div>
+                <div class="mi-desc">自定义标签分类</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#E8F5E9;">📈</div>
+              <div class="mi-content">
+                <div class="mi-title">学习报告</div>
+                <div class="mi-desc">每周学习数据统计</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#ECEFF1;">⚙️</div>
+              <div class="mi-content">
+                <div class="mi-title">设置</div>
+                <div class="mi-desc">应用偏好设置</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#FFF8E1;">🔔</div>
+              <div class="mi-content">
+                <div class="mi-title">通知设置</div>
+                <div class="mi-desc">管理推送通知</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#E0F7FA;">💬</div>
+              <div class="mi-content">
+                <div class="mi-title">帮助与反馈</div>
+                <div class="mi-desc">常见问题与建议</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+            <div class="menu-item">
+              <div class="mi-icon" style="background:#F2F2F7;">ℹ️</div>
+              <div class="mi-content">
+                <div class="mi-title">关于</div>
+                <div class="mi-desc">版本与许可信息</div>
+              </div>
+              <div class="mi-arrow">›</div>
+            </div>
+          </div>
+
+          <!-- Version -->
+          <div style="text-align:center;padding:16px 0 8px;font-size:12px;color:var(--textTertiary);">elelib v1.0.0</div>
+        </div>
+      </div>
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>搜索</span>
+        </div>
+        <div class="tab-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>学习</span>
+        </div>
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>我的</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">个人中心 ProfileScreen</div>
+</div>
+
+<!-- ==================== 6. ContentDetailScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner">
+          <!-- Nav bar -->
+          <div class="nav-bar">
+            <div class="back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <h3>内容详情</h3>
+            <div class="menu">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </div>
+          </div>
+
+          <!-- Title -->
+          <h2 style="font-family:var(--font-brand);font-size:22px;line-height:1.4;margin-bottom:12px;">深入理解Transformer架构：从注意力机制到GPT</h2>
+
+          <!-- Meta info -->
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:4px;">
+              <span style="width:18px;height:18px;border-radius:4px;background:var(--bilibili);display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;">B</span>
+              <span style="font-size:13px;color:var(--textSecondary);">B站</span>
+            </div>
+            <span style="color:var(--textTertiary);">|</span>
+            <span style="font-size:13px;color:var(--textSecondary);">2小时前</span>
+            <span class="badge badge-learning">学习中</span>
+            <span class="badge" style="background:var(--borderLight);color:var(--textSecondary);">视频</span>
+          </div>
+
+          <!-- Link area -->
+          <div class="link-area">
+            <span>🔗</span>
+            <span class="link-text">https://www.bilibili.com/video/BV1xx411c7...</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+
+          <!-- Summary card -->
+          <div class="card" style="margin-bottom:10px;">
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px;">摘要</div>
+            <div style="font-size:14px;color:var(--textSecondary);line-height:1.6;">本文详细介绍了Transformer模型的核心组件，包括自注意力机制、位置编码等关键概念，并延伸到GPT系列模型的发展历程与应用场景。</div>
+          </div>
+
+          <!-- Notes card -->
+          <div class="card" style="margin-bottom:10px;">
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px;">备注</div>
+            <div class="input-field" style="font-size:14px;color:var(--textTertiary);min-height:40px;">添加备注...</div>
+          </div>
+
+          <!-- Tags card -->
+          <div class="card" style="margin-bottom:10px;">
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px;">标签</div>
+            <div class="chip-group">
+              <span class="chip-tag">AI</span>
+              <span class="chip-tag">深度学习</span>
+              <span class="chip-tag">NLP</span>
+            </div>
+          </div>
+
+          <!-- Learning status card -->
+          <div class="card" style="margin-bottom:10px;">
+            <button class="btn-primary" style="margin-bottom:12px;">今日打卡</button>
+            <div class="action-row">
+              <div class="action-btn primary">开始学习</div>
+              <div class="action-btn">标记完成</div>
+              <div class="action-btn">归档</div>
+            </div>
+          </div>
+
+          <!-- Learning log card -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span style="font-size:15px;font-weight:600;">学习日志</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--textSecondary)" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--accentLight);color:var(--accent);">✏</div>
+              <div class="timeline-content">
+                <div class="tl-title">今日已学习</div>
+                <div class="tl-time">今天 09:30</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:#E8F5E9;color:var(--success);">▶</div>
+              <div class="timeline-content">
+                <div class="tl-title">开始学习</div>
+                <div class="tl-time">昨天 14:20</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--borderLight);color:var(--textSecondary);">+</div>
+              <div class="timeline-content">
+                <div class="tl-title">添加内容</div>
+                <div class="tl-time">3天前 10:15</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">内容详情 ContentDetailScreen</div>
+</div>
+
+<!-- ==================== 7. NotificationSettingsScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner">
+          <!-- Nav bar -->
+          <div class="nav-bar">
+            <div class="back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <h3>通知设置</h3>
+            <div style="width:20px;"></div>
+          </div>
+
+          <!-- Enable notification -->
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:15px;font-weight:500;">启用通知</div>
+                <div style="font-size:12px;color:var(--textSecondary);margin-top:2px;">接收学习提醒和内容更新通知</div>
+              </div>
+              <div class="switch-track on"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <!-- Notification channels -->
+          <div style="font-size:15px;font-weight:600;margin-bottom:10px;">通知渠道</div>
+          <div class="card" style="padding:0;margin-bottom:16px;overflow:hidden;">
+            <div class="radio-option selected">
+              <div class="radio-circle selected"></div>
+              <div>
+                <div class="radio-label">Bark</div>
+                <div class="radio-desc">iOS 推送通知</div>
+              </div>
+            </div>
+            <div class="radio-option">
+              <div class="radio-circle"></div>
+              <div>
+                <div class="radio-label">企业微信</div>
+                <div class="radio-desc">企业微信机器人推送</div>
+              </div>
+            </div>
+            <div class="radio-option">
+              <div class="radio-circle"></div>
+              <div>
+                <div class="radio-label">钉钉</div>
+                <div class="radio-desc">钉钉机器人推送</div>
+              </div>
+            </div>
+            <div class="radio-option">
+              <div class="radio-circle"></div>
+              <div>
+                <div class="radio-label">Telegram</div>
+                <div class="radio-desc">Telegram Bot 推送</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Channel config -->
+          <div style="margin-bottom:16px;">
+            <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">Bark 推送地址</label>
+            <div class="input-field" style="font-size:14px;color:var(--textPrimary);">https://api.day.app/xxx/</div>
+          </div>
+
+          <!-- Reminder rules -->
+          <div style="margin-bottom:16px;">
+            <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:8px;">未学习提醒间隔</label>
+            <div class="filter-bar">
+              <span class="filter-chip">1天</span>
+              <span class="filter-chip active">3天</span>
+              <span class="filter-chip">7天</span>
+              <span class="filter-chip">14天</span>
+              <span class="filter-chip">30天</span>
+            </div>
+          </div>
+
+          <!-- Daily reminder -->
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--borderLight);">
+              <div style="font-size:15px;">每日学习提醒</div>
+              <div class="switch-track on"><div class="switch-thumb"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;">
+              <div style="font-size:15px;">提醒时间</div>
+              <div style="font-size:15px;color:var(--accent);font-weight:500;">09:00</div>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <button class="btn-primary" style="margin-bottom:10px;">保存设置</button>
+          <button style="width:100%;padding:14px;border-radius:var(--radius-btn);border:1px solid var(--border);background:var(--card);color:var(--textPrimary);font-size:15px;font-weight:500;cursor:pointer;">发送测试通知</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">通知设置 NotificationSettingsScreen</div>
+</div>
+
+<!-- ==================== 8. AuthScreen ==================== -->
+<div class="mockup-item">
+  <div class="iphone-frame">
+    <div class="iphone-notch"></div>
+    <div class="iphone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+      <div class="screen-scroll">
+        <div class="scroll-inner" style="display:flex;flex-direction:column;justify-content:center;min-height:100%;padding-top:40px;padding-bottom:40px;">
+          <!-- Back -->
+          <div style="margin-bottom:40px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--textPrimary)" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </div>
+
+          <!-- Brand -->
+          <div style="text-align:center;margin-bottom:8px;">
+            <div style="font-family:var(--font-brand);font-size:36px;color:var(--accent);">elelib</div>
+          </div>
+          <div style="text-align:center;font-size:15px;color:var(--textSecondary);margin-bottom:32px;">欢迎回来</div>
+
+          <!-- Login/Register tabs -->
+          <div class="tab-switcher" style="margin-bottom:24px;">
+            <div class="tab-switcher-item active">登录</div>
+            <div class="tab-switcher-item">注册</div>
+          </div>
+
+          <!-- Phone/Email tabs -->
+          <div class="auth-tabs" style="margin-bottom:20px;">
+            <div class="auth-tab active">手机号登录</div>
+            <div class="auth-tab">邮箱登录</div>
+          </div>
+
+          <!-- Form card -->
+          <div class="card" style="margin-bottom:20px;">
+            <div style="margin-bottom:14px;">
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">手机号</label>
+              <div class="input-field" style="font-size:15px;color:var(--textPrimary);">请输入手机号</div>
+            </div>
+            <div>
+              <label style="font-size:13px;color:var(--textSecondary);display:block;margin-bottom:6px;">密码</label>
+              <div class="input-field" style="font-size:15px;color:var(--textTertiary);">请输入密码</div>
+            </div>
+          </div>
+
+          <!-- Login button -->
+          <button class="btn-primary" style="margin-bottom:20px;">登录</button>
+
+          <!-- Register link -->
+          <div style="text-align:center;font-size:14px;color:var(--textSecondary);">
+            还没有账户？<span style="color:var(--accent);font-weight:500;">立即注册</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup-label">登录注册 AuthScreen</div>
+</div>
+
+</div><!-- end mockup-grid -->
+
+<!-- Footer -->
+<div class="page-footer">
+  <div class="tech-tags">
+    <span class="tech-tag">React Native</span>
+    <span class="tech-tag">Expo</span>
+    <span class="tech-tag">DeepSeek</span>
+    <span class="tech-tag">n8n</span>
+    <span class="tech-tag">Node.js</span>
+  </div>
+</div>
+
+</body>
+</html>
